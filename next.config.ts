@@ -7,7 +7,7 @@ const nextConfig = {
     optimizePackageImports: ['lucide-react', 'recharts'],
   },
   env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
+    NEXT_API_URL: process.env.NEXT_API_URL,
   },
   async rewrites() {
     // Optional proxy so the browser can hit /api/* without CORS issues in dev
