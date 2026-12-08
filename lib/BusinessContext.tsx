@@ -80,6 +80,7 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
         setActiveBusiness(business);
         if (typeof window !== 'undefined') {
           localStorage.setItem('activeBusinessId', businessId);
+          localStorage.removeItem('activeStoreId');
         }
       }
     } catch (err) {

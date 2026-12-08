@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useBusiness } from '@/lib/BusinessContext';
-import { Building2, Check } from 'lucide-react';
+import { Building2, Check, Eye } from 'lucide-react';
 
 export default function BusinessesPage() {
   const { businesses, activeBusiness, switchBusiness } = useBusiness();
@@ -48,17 +49,22 @@ export default function BusinessesPage() {
               </div>
               <h3 className="text-lg font-semibold text-gray-900">{b.name}</h3>
               <p className="text-sm text-gray-500 mt-1">{b.slug}</p>
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+              <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100 gap-2">
                 <span className="badge bg-gray-100 text-gray-700">{b.role}</span>
-                {!isCurrent && (
-                  <button
-                    onClick={() => handleSwitch(b._id)}
-                    disabled={switching === b._id}
-                    className="btn-secondary text-xs"
-                  >
-                    {switching === b._id ? 'Switching…' : 'Switch'}
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  <Link href={`/businesses/${b._id}`} className="btn-ghost border border-gray-200 px-2.5 py-1 text-xs">
+                    <Eye size={13} /> Details
+                  </Link>
+                  {!isCurrent && (
+                    <button
+                      onClick={() => handleSwitch(b._id)}
+                      disabled={switching === b._id}
+                      className="btn-secondary text-xs"
+                    >
+                      {switching === b._id ? 'Switching…' : 'Switch'}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );

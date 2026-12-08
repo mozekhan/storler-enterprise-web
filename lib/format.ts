@@ -21,7 +21,9 @@ export function formatNumber(n: number | undefined | null): string {
 export function formatDate(d: string | Date | undefined | null): string {
   if (!d) return 'N/A';
   try {
-    return new Date(d).toLocaleDateString('en-US', {
+    const dt = new Date(d);
+    if (Number.isNaN(dt.getTime())) return 'N/A';
+    return dt.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -29,4 +31,41 @@ export function formatDate(d: string | Date | undefined | null): string {
   } catch {
     return 'N/A';
   }
+}
+
+export function formatDateTime(d: string | Date | undefined | null): string {
+  if (!d) return 'N/A';
+  try {
+    const dt = new Date(d);
+    if (Number.isNaN(dt.getTime())) return 'N/A';
+    return dt.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return 'N/A';
+  }
+}
+
+export function formatAddress(address: unknown): string {
+  if (!address) return 'Address not provided';
+  if (typeof address === 'string') {
+    return address.trim() || 'Address not provided';
+  }
+  if (typeof address === 'object') {
+    const val = address as Record<string, unknown>;
+    const formatted = [val.street, val.city, val.state, val.zipCode, val.country]
+      .filter((part) => typeof part === 'string' && part.trim().length > 0)
+      .join(', ');
+    return formatted || 'Address not provided';
+  }
+  return 'Address not provided';
+}
+
+export function safeSliceId(id: unknown, length = 8): string {
+  if (typeof id !== 'string' || !id.trim()) return 'Unavailable';
+  return id.slice(-length);
 }

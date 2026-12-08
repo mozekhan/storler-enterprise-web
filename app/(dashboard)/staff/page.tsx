@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useBusiness } from '@/lib/BusinessContext';
+import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
+import Pagination from '@/components/ui/Pagination';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { Users, Search, Mail, Phone, Shield, Store } from 'lucide-react';
@@ -19,11 +21,12 @@ interface StaffMember {
 }
 
 const ROLES = [
-  'SUPER_ADMIN', 'ADMIN', 'SALES_MANAGER', 'SALES_ATTENDANT',
+  'BUSINESS_OWNER', 'SUPER_ADMIN', 'ADMIN', 'SALES_MANAGER', 'SALES_ATTENDANT',
   'FINANCE_MANAGER', 'FINANCE_CASHIER', 'WAREHOUSE_MANAGER', 'WAREHOUSE_STAFF',
 ];
 
 const ROLE_COLORS: Record<string, string> = {
+  BUSINESS_OWNER: 'bg-purple-100 text-purple-700',
   SUPER_ADMIN: 'bg-purple-100 text-purple-700',
   ADMIN: 'bg-blue-100 text-blue-700',
   SALES_MANAGER: 'bg-green-100 text-green-700',
@@ -40,16 +43,27 @@ export default function StaffPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+  const [storeFilter, setStoreFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, pages: 1, limit: 20 });
   const [selected, setSelected] = useState<StaffMember | null>(null);
 
   const load = async () => {
     setLoading(true);
     try {
-      const params: any = {};
+      const params: any = { page, limit: 20 };
       if (search) params.search = search;
       if (roleFilter) params.role = roleFilter;
+      if (storeFilter !== 'all') params.storeId = storeFilter;
       const res = await api.get('/enterprise/staff', { params });
-      setStaff(res.data.data.staff || []);
+      const rows: StaffMember[] = res.data.data.staff || [];
+      setStaff(
+        storeFilter === 'all'
+          ? rows
+          : rows.filter((s) => !s.storeAccess?.length || s.storeAccess.some((st) => st._id === storeFilter)),
+      );
+      const pg = res.data.data?.pagination;
+      if (pg) setPagination({ total: pg.total || 0, pages: pg.pages || 1, limit: pg.limit || 20 });
     } catch (err) {
       console.error('[staff]', err);
     } finally {
@@ -58,11 +72,15 @@ export default function StaffPage() {
   };
 
   useEffect(() => {
+    setPage(1);
+  }, [search, roleFilter, storeFilter]);
+
+  useEffect(() => {
     if (activeBusiness) {
-      const t = setTimeout(load, 300);
+      const t = setTimeout(load, 250);
       return () => clearTimeout(t);
     }
-  }, [activeBusiness, search, roleFilter]);
+  }, [activeBusiness, page, search, roleFilter, storeFilter]);
 
   return (
     <div className="space-y-6">
@@ -83,6 +101,7 @@ export default function StaffPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        <StoreFilterSelect value={storeFilter} onChange={setStoreFilter} allLabel="All Stores" />
         <select className="input w-auto" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
           <option value="">All roles</option>
           {ROLES.map((r) => (
@@ -148,6 +167,13 @@ export default function StaffPage() {
             </table>
           </div>
         )}
+        <Pagination
+          page={page}
+          totalPages={pagination.pages}
+          total={pagination.total}
+          limit={pagination.limit}
+          onPageChange={setPage}
+        />
       </div>
 
       {/* Detail drawer */}

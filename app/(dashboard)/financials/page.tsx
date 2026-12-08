@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useBusiness } from '@/lib/BusinessContext';
+import { StoreFilterSelect } from '@/components/dashboard/StoreFilterSelect';
 import api from '@/lib/api';
 import { formatCurrency } from '@/lib/format';
 import { DollarSign, TrendingDown, TrendingUp, Receipt } from 'lucide-react';
@@ -13,6 +14,7 @@ export default function FinancialsPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [storeFilter, setStoreFilter] = useState('all');
   const [dateRange, setDateRange] = useState({ startDate: '', endDate: '' });
 
   const load = async () => {
@@ -22,6 +24,7 @@ export default function FinancialsPage() {
       const params = {
         ...(dateRange.startDate && { startDate: dateRange.startDate }),
         ...(dateRange.endDate && { endDate: dateRange.endDate }),
+        ...(storeFilter && storeFilter !== 'all' ? { storeId: storeFilter } : {}),
       };
       const res = await api.get('/enterprise/consolidated-financials', { params });
       setData(res.data.data);
@@ -34,7 +37,7 @@ export default function FinancialsPage() {
 
   useEffect(() => {
     if (activeBusiness) load();
-  }, [activeBusiness]);
+  }, [activeBusiness, storeFilter]);
 
   const currency = activeBusiness?.currency || 'NGN';
 
@@ -45,7 +48,8 @@ export default function FinancialsPage() {
           <h1 className="text-2xl font-bold text-gray-900">Financials</h1>
           <p className="text-sm text-gray-500 mt-1">Consolidated across all stores</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <StoreFilterSelect value={storeFilter} onChange={setStoreFilter} />
           <input type="date" value={dateRange.startDate} onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })} className="input w-auto" />
           <input type="date" value={dateRange.endDate} onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })} className="input w-auto" />
           <button onClick={load} className="btn-primary">Apply</button>

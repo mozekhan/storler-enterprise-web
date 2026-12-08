@@ -7,7 +7,7 @@ export interface StoreItem {
   _id: string;
   name: string;
   code?: string;
-  address?: string;
+  address?: string | Record<string, any>;
   phone?: string;
   isActive: boolean;
 }
@@ -43,8 +43,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const activeBusinessId = activeBusiness?._id ?? null;
+
   const refreshStores = useCallback(async () => {
-    if (!activeBusiness) {
+    if (!activeBusinessId) {
       setStores([]);
       setActiveStoreState(null);
       return;
@@ -68,7 +70,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [activeBusiness, setActiveStore]);
+  }, [activeBusinessId, setActiveStore]);
 
   useEffect(() => {
     refreshStores();
