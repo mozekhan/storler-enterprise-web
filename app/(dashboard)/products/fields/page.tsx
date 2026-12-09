@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Plus, Trash2, Edit2, Lock, Package, DollarSign, Save, X } from 'lucide-react';
 import api from '@/lib/api';
+import { ActionButton, ActionButtonGroup } from '@/components/ui/ActionButton';
 
 interface FieldDef {
   key: string;
@@ -419,27 +420,25 @@ export default function ProductCustomFieldsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
+              <ActionButtonGroup>
+                <ActionButton
+                  variant="edit"
                   onClick={() => openEdit(f)}
-                  className="p-2 rounded-lg hover:bg-indigo-50 text-indigo-600"
                   title="Edit field"
                 >
-                  <Edit2 size={15} />
-                </button>
+                  <Edit2 size={18} />
+                </ActionButton>
                 {!f.isSystem && (
-                  <button
-                    type="button"
+                  <ActionButton
+                    variant="delete"
                     onClick={() => handleDelete(f)}
                     disabled={saving}
-                    className="p-2 rounded-lg hover:bg-red-50 text-red-500"
                     title="Delete field"
                   >
-                    <Trash2 size={15} />
-                  </button>
+                    <Trash2 size={18} />
+                  </ActionButton>
                 )}
-              </div>
+              </ActionButtonGroup>
             </div>
           ))
         )}

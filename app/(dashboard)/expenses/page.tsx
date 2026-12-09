@@ -6,6 +6,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useBusiness } from '@/lib/BusinessContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { Plus, TrendingDown, Eye, Upload, Paperclip, FileText } from 'lucide-react';
 
@@ -475,10 +476,14 @@ export default function ExpensesPage() {
                     <td className="table-cell font-semibold text-red-600">
                       {formatCurrency(e.amount, currency)}
                     </td>
-                    <td className="table-cell">
-                      <Link href={`/expenses/${e._id}`} className="p-1.5 hover:bg-indigo-50 text-indigo-600 rounded inline-flex" title="View Expense Details">
-                        <Eye size={14} />
-                      </Link>
+                    <td className="table-cell text-right whitespace-nowrap">
+                      <ActionButton
+                        variant="view"
+                        href={`/expenses/${e._id}`}
+                        title="View Expense Details"
+                      >
+                        <Eye size={18} />
+                      </ActionButton>
                     </td>
                   </tr>
                 ))

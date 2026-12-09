@@ -6,6 +6,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useBusiness } from '@/lib/BusinessContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { Eye } from 'lucide-react';
 
@@ -167,10 +168,14 @@ export default function PaymentsPage() {
                       </span>
                     </td>
                     <td className="table-cell text-gray-500 font-mono text-xs">{p.reference || p.paymentNumber || '—'}</td>
-                    <td className="table-cell">
-                      <Link href={`/payments/${p._id}`} className="p-1.5 hover:bg-indigo-50 text-indigo-600 rounded inline-flex" title="View Payment & Receipts">
-                        <Eye size={14} />
-                      </Link>
+                    <td className="table-cell text-right whitespace-nowrap">
+                      <ActionButton
+                        variant="view"
+                        href={`/payments/${p._id}`}
+                        title="View Payment & Receipts"
+                      >
+                        <Eye size={18} />
+                      </ActionButton>
                     </td>
                   </tr>
                 ))

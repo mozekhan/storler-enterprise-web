@@ -5,6 +5,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useBusiness } from '@/lib/BusinessContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { formatCurrency, formatDate } from '@/lib/format';
 import Link from 'next/link';
 import { FileText, Eye } from 'lucide-react';
@@ -119,10 +120,14 @@ export default function ReceiptsPage() {
                       <td className="table-cell text-xs text-gray-600">{storeObj?.name || '—'}</td>
                       <td className="table-cell text-gray-600">{formatDate(r.createdAt)}</td>
                       <td className="table-cell font-semibold">{formatCurrency(resolvedAmount, currency)}</td>
-                      <td className="table-cell">
-                        <Link href={`/receipts/${r._id}`} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded inline-flex">
-                          <Eye size={14} />
-                        </Link>
+                      <td className="table-cell text-right whitespace-nowrap">
+                        <ActionButton
+                          variant="view"
+                          href={`/receipts/${r._id}`}
+                          title="View Receipt"
+                        >
+                          <Eye size={18} />
+                        </ActionButton>
                       </td>
                     </tr>
                   );

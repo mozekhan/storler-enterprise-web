@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
 import { useStore } from '@/lib/StoreContext';
-import { formatAddress } from '@/lib/format';
+import { formatAddress, formatCurrency, formatDate } from '@/lib/format';
 import {
   ArrowLeft,
   Store as StoreIcon,
@@ -22,6 +22,7 @@ export default function StoreDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { refreshStores } = useStore();
   const [store, setStore] = useState<any>(null);
+  const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -33,6 +34,9 @@ export default function StoreDetailPage() {
     code: '',
     phone: '',
     email: '',
+    taxRate: '0',
+    currency: 'NGN',
+    receiptFooter: 'Thank you for your business!',
     street: '',
     city: '',
     state: '',
@@ -45,15 +49,20 @@ export default function StoreDetailPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get(`/stores/${id}`);
-      const s = res.data.data?.store || res.data.data;
+      const res = await api.get(`/stores/${id}`, { noCache: true } as any);
+      const payload = res.data.data || {};
+      const s = payload.store || payload;
       setStore(s);
+      setStats(payload.stats || s?.stats || null);
       const addr = typeof s?.address === 'object' && s?.address ? s.address : {};
       setForm({
         name: s?.name || '',
         code: s?.code || '',
         phone: s?.phone || '',
         email: s?.email || '',
+        taxRate: String(s?.taxRate ?? 0),
+        currency: s?.currency || 'NGN',
+        receiptFooter: s?.receiptFooter || 'Thank you for your business!',
         street: typeof s?.address === 'string' ? s.address : (addr.street || ''),
         city: addr.city || '',
         state: addr.state || '',
@@ -81,8 +90,11 @@ export default function StoreDetailPage() {
       await api.put(`/stores/${id}`, {
         name: form.name.trim(),
         code: form.code.trim().toUpperCase(),
-        phone: form.phone.trim() || undefined,
-        email: form.email.trim() || undefined,
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        taxRate: Number(form.taxRate || 0),
+        currency: form.currency.trim().toUpperCase() || 'NGN',
+        receiptFooter: form.receiptFooter.trim() || 'Thank you for your business!',
         isActive: form.isActive,
         address: {
           street: form.street.trim(),
@@ -215,6 +227,18 @@ export default function StoreDetailPage() {
               <label className="label">Postal / Zip Code</label>
               <input className="input" value={form.zipCode} onChange={(e) => setForm({ ...form, zipCode: e.target.value })} />
             </div>
+            <div>
+              <label className="label">Default Tax Rate (%)</label>
+              <input className="input" type="number" min="0" max="100" step="0.1" value={form.taxRate} onChange={(e) => setForm({ ...form, taxRate: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">Currency</label>
+              <input className="input uppercase" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <label className="label">Receipt Footer Message</label>
+              <input className="input" value={form.receiptFooter} onChange={(e) => setForm({ ...form, receiptFooter: e.target.value })} />
+            </div>
           </div>
           <div className="flex gap-2 pt-2">
             <button type="submit" disabled={saving} className="btn-primary text-sm">
@@ -255,7 +279,49 @@ export default function StoreDetailPage() {
               <div className="text-xs text-gray-500 flex items-center gap-1.5"><MapPin size={13} /> Full Address</div>
               <div className="font-medium text-gray-900 mt-1">{formatAddress(store.address)}</div>
             </div>
+            <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div className="text-xs text-gray-500">Tax Rate & Currency</div>
+              <div className="font-medium text-gray-900 mt-1">{store.taxRate ?? 0}% · {store.currency || 'NGN'}</div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div className="text-xs text-gray-500">Created On</div>
+              <div className="font-medium text-gray-900 mt-1">{store.createdAt ? formatDate(store.createdAt) : '—'}</div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 md:col-span-2">
+              <div className="text-xs text-gray-500">Receipt Footer</div>
+              <div className="font-medium text-gray-900 mt-1">{store.receiptFooter || 'Thank you for your business!'}</div>
+            </div>
           </div>
+
+          {stats && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-gray-100">
+              <div className="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                <div className="text-[11px] text-indigo-700 font-semibold">Total Revenue</div>
+                <div className="text-base font-bold text-gray-900 mt-1">
+                  {formatCurrency(stats.revenue?.total || 0, store.currency || 'NGN')}
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                <div className="text-[11px] text-emerald-700 font-semibold">This Month</div>
+                <div className="text-base font-bold text-gray-900 mt-1">
+                  {formatCurrency(stats.revenue?.thisMonth || 0, store.currency || 'NGN')}
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-100">
+                <div className="text-[11px] text-blue-700 font-semibold">Products / Stock</div>
+                <div className="text-base font-bold text-gray-900 mt-1">
+                  {stats.products || 0} ({stats.inventory?.totalItems || 0} units)
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100">
+                <div className="text-[11px] text-amber-700 font-semibold">Staff / Transactions</div>
+                <div className="text-base font-bold text-gray-900 mt-1">
+                  {typeof stats.users === 'object' ? (stats.users?.total ?? 0) : (stats.users ?? 0)} staff ·{' '}
+                  {typeof stats.transactions === 'object' ? (stats.transactions?.total ?? 0) : (stats.transactions ?? 0)} txns
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

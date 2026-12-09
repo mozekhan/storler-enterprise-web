@@ -7,6 +7,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useSubscription } from '@/lib/SubscriptionContext';
 import { StoreFilterSelect } from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton, ActionButtonGroup } from '@/components/ui/ActionButton';
 import { formatCurrency } from '@/lib/format';
 import {
   BookOpen,
@@ -420,39 +421,44 @@ export default function CataloguesPage() {
                   <td className="table-cell text-xs">{c.template?.replace(/_/g, ' ')}</td>
                   <td className="table-cell">{c.itemCount} items ({c.categoryCount} cats)</td>
                   <td className="table-cell">{c.pdfExportCount || 0}</td>
-                  <td className="table-cell">
-                    <div className="flex items-center gap-2">
+                  <td className="table-cell whitespace-nowrap">
+                    <ActionButtonGroup className="justify-start">
                       <button
+                        type="button"
                         onClick={() => handleDownloadPdf(c)}
                         disabled={exportingId === c._id}
-                        className="inline-flex items-center gap-1 rounded-lg bg-primary text-white px-2.5 py-1.5 text-xs font-semibold"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] bg-primary text-white text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
                       >
-                        <FileDown size={13} /> {exportingId === c._id ? 'Generating…' : 'PDF'}
+                        <FileDown size={16} /> {exportingId === c._id ? 'Generating…' : 'PDF'}
                       </button>
-                      <button onClick={() => handleShare(c)} className="p-1.5 hover:bg-gray-100 rounded text-gray-600" title="Copy Public Link">
-                        <Share2 size={14} />
-                      </button>
-                      <button
+                      <ActionButton
+                        variant="neutral"
+                        onClick={() => handleShare(c)}
+                        title="Copy Public Link"
+                      >
+                        <Share2 size={18} />
+                      </ActionButton>
+                      <ActionButton
+                        variant="edit"
                         onClick={async () => {
                           await api.post(`/v1/catalogues/${c._id}/duplicate`);
                           load();
                         }}
-                        className="p-1.5 hover:bg-gray-100 rounded text-gray-600"
-                        title="Duplicate"
+                        title="Duplicate Catalogue"
                       >
-                        <Copy size={14} />
-                      </button>
-                      <button
+                        <Copy size={18} />
+                      </ActionButton>
+                      <ActionButton
+                        variant="delete"
                         onClick={async () => {
                           await api.post(`/v1/catalogues/${c._id}/archive`);
                           load();
                         }}
-                        className="p-1.5 hover:bg-red-50 rounded text-red-500"
-                        title="Archive"
+                        title="Archive Catalogue"
                       >
-                        <Archive size={14} />
-                      </button>
-                    </div>
+                        <Archive size={18} />
+                      </ActionButton>
+                    </ActionButtonGroup>
                   </td>
                 </tr>
               ))

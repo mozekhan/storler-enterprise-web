@@ -7,6 +7,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useSubscription } from '@/lib/SubscriptionContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton, ActionButtonGroup } from '@/components/ui/ActionButton';
 import { formatCurrency } from '@/lib/format';
 import {
   FileText,
@@ -523,12 +524,18 @@ export default function QuotationsPage() {
                         )
                       )}
                     </td>
-                    <td className="table-cell">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button onClick={() => handleDownloadPdf(q)} disabled={busyId === q._id} className="btn-ghost border border-gray-200 px-2 py-1 text-xs">
-                          <FileDown size={13} /> PDF
-                        </button>
+                    <td className="table-cell whitespace-nowrap">
+                      <ActionButtonGroup className="justify-start">
                         <button
+                          type="button"
+                          onClick={() => handleDownloadPdf(q)}
+                          disabled={busyId === q._id}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
+                        >
+                          <FileDown size={16} /> PDF
+                        </button>
+                        <ActionButton
+                          variant="neutral"
                           onClick={async () => {
                             try {
                               const r = await api.post(`/v1/quotations/${q._id}/share`);
@@ -541,57 +548,57 @@ export default function QuotationsPage() {
                               setError(err.response?.data?.message || 'Failed to generate share link');
                             }
                           }}
-                          className="p-1.5 hover:bg-gray-100 rounded text-gray-600"
                           title="Copy Customer Share Link"
                         >
-                          <Share2 size={14} />
-                        </button>
+                          <Share2 size={18} />
+                        </ActionButton>
                         {['ISSUED', 'SENT', 'VIEWED'].includes(q.status) && (
                           <>
-                            <button
+                            <ActionButton
+                              variant="activate"
                               onClick={async () => {
                                 await api.post(`/v1/quotations/${q._id}/status/ACCEPTED`);
                                 load();
                               }}
-                              className="p-1.5 hover:bg-emerald-50 rounded text-emerald-600"
                               title="Mark Accepted"
                             >
-                              <Check size={14} />
-                            </button>
-                            <button
+                              <Check size={18} />
+                            </ActionButton>
+                            <ActionButton
+                              variant="delete"
                               onClick={async () => {
                                 await api.post(`/v1/quotations/${q._id}/status/REJECTED`, { reason: 'Declined' });
                                 load();
                               }}
-                              className="p-1.5 hover:bg-red-50 rounded text-red-500"
                               title="Mark Rejected"
                             >
-                              <XCircle size={14} />
-                            </button>
+                              <XCircle size={18} />
+                            </ActionButton>
                           </>
                         )}
                         {['REJECTED', 'EXPIRED', 'ISSUED', 'SENT'].includes(q.status) && (
-                          <button
+                          <ActionButton
+                            variant="edit"
                             onClick={async () => {
                               await api.post(`/v1/quotations/${q._id}/revise`, { reason: 'Created revision' });
                               load();
                             }}
-                            className="p-1.5 hover:bg-gray-100 rounded text-gray-600"
                             title="Create Revision"
                           >
-                            <RefreshCw size={14} />
-                          </button>
+                            <RefreshCw size={18} />
+                          </ActionButton>
                         )}
                         {canConvert && (
                           <button
+                            type="button"
                             onClick={() => handleConvert(q)}
                             disabled={busyId === q._id}
-                            className="inline-flex items-center gap-1 rounded-lg bg-primary text-white px-2.5 py-1 text-xs font-semibold"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] bg-primary text-white text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
                           >
-                            <ArrowRightCircle size={13} /> Convert to Sale
+                            <ArrowRightCircle size={16} /> Convert to Sale
                           </button>
                         )}
-                      </div>
+                      </ActionButtonGroup>
                     </td>
                   </tr>
                 );

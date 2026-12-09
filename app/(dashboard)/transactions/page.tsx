@@ -5,6 +5,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useBusiness } from '@/lib/BusinessContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { formatCurrency, formatDate, safeSliceId } from '@/lib/format';
 import Link from 'next/link';
 import { ShoppingCart, Eye } from 'lucide-react';
@@ -142,10 +143,14 @@ export default function TransactionsPage() {
                         {t.status}
                       </span>
                     </td>
-                    <td className="table-cell">
-                      <Link href={`/transactions/${t._id}`} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded inline-flex">
-                        <Eye size={14} />
-                      </Link>
+                    <td className="table-cell text-right whitespace-nowrap">
+                      <ActionButton
+                        variant="view"
+                        href={`/transactions/${t._id}`}
+                        title="View Transaction"
+                      >
+                        <Eye size={18} />
+                      </ActionButton>
                     </td>
                   </tr>
                 ))

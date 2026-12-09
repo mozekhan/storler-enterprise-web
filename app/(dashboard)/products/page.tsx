@@ -6,6 +6,7 @@ import { useStore } from '@/lib/StoreContext';
 import { useBusiness } from '@/lib/BusinessContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
+import { ActionButton, ActionButtonGroup } from '@/components/ui/ActionButton';
 import { formatCurrency } from '@/lib/format';
 import {
   Search,
@@ -510,32 +511,39 @@ export default function ProductsPage() {
                         {p.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="table-cell">
-                      <div className="flex items-center gap-1.5">
-                        <Link
+                    <td className="table-cell whitespace-nowrap">
+                      <ActionButtonGroup className="justify-start">
+                        <ActionButton
+                          variant="view"
                           href={`/products/${p._id}`}
-                          className="p-1.5 hover:bg-gray-100 text-gray-600 rounded"
                           title="View & Edit Product"
                         >
-                          <Eye size={14} />
-                        </Link>
-                        <button
+                          <Eye size={18} />
+                        </ActionButton>
+                        <ActionButton
+                          variant={p.isActive ? 'deactivate' : 'activate'}
                           onClick={() => handleToggleActive(p)}
-                          className={`p-1.5 rounded ${p.isActive ? 'hover:bg-amber-50 text-amber-600' : 'hover:bg-emerald-50 text-emerald-600'}`}
                           title={p.isActive ? 'Deactivate Product' : 'Reactivate Product'}
                         >
-                          <Power size={14} />
-                        </button>
+                          <Power size={18} />
+                        </ActionButton>
                         <button
+                          type="button"
                           onClick={() => openStudio(p)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1.5 text-xs font-semibold"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] border border-indigo-200/80 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap"
+                          title="Open AI Product Studio"
                         >
-                          <Sparkles size={13} /> Studio
+                          <Sparkles size={16} /> Studio
                         </button>
-                        <button onClick={() => handleDelete(p._id)} disabled={deleting === p._id} className="p-1.5 hover:bg-red-50 text-red-500 rounded" title="Delete Product">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
+                        <ActionButton
+                          variant="delete"
+                          onClick={() => handleDelete(p._id)}
+                          loading={deleting === p._id}
+                          title="Delete Product"
+                        >
+                          <Trash2 size={18} />
+                        </ActionButton>
+                      </ActionButtonGroup>
                     </td>
                   </tr>
                 ))

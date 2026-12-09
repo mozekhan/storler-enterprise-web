@@ -34,6 +34,7 @@ export default function BusinessDetailPage() {
     category: '',
     currency: 'NGN',
     country: 'NG',
+    timezone: 'Africa/Lagos',
     slogan: '',
     registrationNumber: '',
     taxId: '',
@@ -43,24 +44,32 @@ export default function BusinessDetailPage() {
     address: '',
     logoUrl: '',
     brandColor: '#4F46E5',
+    taxRate: '0',
+    invoicePrefix: 'INV',
+    quotationPrefix: 'QT',
+    receiptFooter: 'Thank you for your business!',
+    defaultLowStockThreshold: '5',
   });
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get(`/businesses/${id}`);
+      const res = await api.get(`/businesses/${id}`, { noCache: true } as any);
       const b = res.data.data?.business || res.data.data;
       setBiz(b);
+      const db = b?.documentBranding || {};
+      const st = b?.settings || {};
       setForm({
         name: b?.name || '',
-        tradingName: b?.tradingName || '',
-        category: b?.category || b?.industry || '',
+        tradingName: b?.tradingName || db.tradingName || '',
+        category: b?.category || db.industry || '',
         currency: b?.currency || 'NGN',
         country: b?.country || 'NG',
-        slogan: b?.slogan || b?.tagline || '',
+        timezone: b?.timezone || 'Africa/Lagos',
+        slogan: b?.slogan || db.slogan || '',
         registrationNumber: b?.registrationNumber || b?.rcNumber || '',
-        taxId: b?.taxId || b?.tin || '',
+        taxId: b?.taxId || db.taxId || b?.tin || '',
         phone: b?.phone || b?.contact?.phone || '',
         email: b?.email || b?.contact?.email || '',
         website: b?.website || b?.contact?.website || '',
@@ -72,6 +81,11 @@ export default function BusinessDetailPage() {
                 .join(', '),
         logoUrl: b?.logoUrl || b?.logo || '',
         brandColor: b?.brandColor || '#4F46E5',
+        taxRate: String(st.taxRate ?? 0),
+        invoicePrefix: st.invoicePrefix || 'INV',
+        quotationPrefix: st.quotationPrefix || 'QT',
+        receiptFooter: st.receiptFooter || 'Thank you for your business!',
+        defaultLowStockThreshold: String(st.defaultLowStockThreshold ?? 5),
       });
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to load business details');
@@ -92,19 +106,27 @@ export default function BusinessDetailPage() {
     try {
       await api.put(`/businesses/${id}`, {
         name: form.name.trim(),
-        tradingName: form.tradingName.trim() || undefined,
-        category: form.category.trim() || undefined,
+        tradingName: form.tradingName.trim(),
+        category: form.category.trim(),
         currency: form.currency.trim().toUpperCase() || 'NGN',
         country: form.country.trim().toUpperCase() || 'NG',
-        slogan: form.slogan.trim() || undefined,
-        registrationNumber: form.registrationNumber.trim() || undefined,
-        taxId: form.taxId.trim() || undefined,
-        phone: form.phone.trim() || undefined,
-        email: form.email.trim() || undefined,
-        website: form.website.trim() || undefined,
-        address: form.address.trim() || undefined,
-        logoUrl: form.logoUrl.trim() || undefined,
+        timezone: form.timezone.trim() || 'Africa/Lagos',
+        slogan: form.slogan.trim(),
+        registrationNumber: form.registrationNumber.trim(),
+        taxId: form.taxId.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        website: form.website.trim(),
+        address: form.address.trim(),
+        logoUrl: form.logoUrl.trim(),
         brandColor: form.brandColor || '#4F46E5',
+        settings: {
+          taxRate: Number(form.taxRate || 0),
+          invoicePrefix: form.invoicePrefix.trim() || 'INV',
+          quotationPrefix: form.quotationPrefix.trim() || 'QT',
+          receiptFooter: form.receiptFooter.trim() || 'Thank you for your business!',
+          defaultLowStockThreshold: Number(form.defaultLowStockThreshold || 5),
+        },
       });
       setEditing(false);
       setNotice('Business details updated successfully.');
@@ -282,6 +304,75 @@ export default function BusinessDetailPage() {
               <div className="font-medium text-gray-900 mt-1">{form.address || '—'}</div>
             </div>
           </div>
+
+          {/* Live Business Metrics & Subscription */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-gray-100">
+            <div className="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+              <div className="text-[11px] text-indigo-600 font-semibold">Stores / Branches</div>
+              <div className="text-xl font-bold text-gray-900 mt-1">{biz.metrics?.storeCount ?? biz.stores?.length ?? 0}</div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+              <div className="text-[11px] text-emerald-700 font-semibold">Products</div>
+              <div className="text-xl font-bold text-gray-900 mt-1">{biz.metrics?.productCount ?? 0}</div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100">
+              <div className="text-[11px] text-amber-700 font-semibold">Team / Staff</div>
+              <div className="text-xl font-bold text-gray-900 mt-1">{biz.metrics?.staffCount ?? 0}</div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-purple-50/60 border border-purple-100">
+              <div className="text-[11px] text-purple-700 font-semibold">Plan</div>
+              <div className="text-sm font-bold text-gray-900 mt-1">
+                {biz.subscription?.planCode || 'FREE'} ({biz.subscription?.status || 'ACTIVE'})
+              </div>
+            </div>
+          </div>
+
+          {/* Operational Settings & Owner */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-gray-100">
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
+              <div className="text-gray-500">Timezone & Country</div>
+              <div className="font-semibold text-gray-900 mt-0.5">{form.timezone} · {form.country}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
+              <div className="text-gray-500">Document Prefixes & Tax</div>
+              <div className="font-semibold text-gray-900 mt-0.5">
+                {form.invoicePrefix} / {form.quotationPrefix} · Tax {form.taxRate}%
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
+              <div className="text-gray-500">Business Owner</div>
+              <div className="font-semibold text-gray-900 mt-0.5">
+                {biz.ownerId?.firstName ? `${biz.ownerId.firstName} ${biz.ownerId.lastName || ''}`.trim() : biz.ownerId?.email || '—'}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-100 md:col-span-3">
+              <div className="text-gray-500">Receipt Footer Message</div>
+              <div className="font-medium text-gray-900 mt-0.5">{form.receiptFooter}</div>
+            </div>
+          </div>
+
+          {Array.isArray(biz.stores) && biz.stores.length > 0 && (
+            <div className="pt-2 border-t border-gray-100 space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-gray-500">Attached Stores ({biz.stores.length})</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {biz.stores.map((st: any) => (
+                  <Link
+                    key={st._id}
+                    href={`/stores/${st._id}`}
+                    className="p-3 rounded-xl border border-gray-200 hover:border-primary/40 hover:bg-indigo-50/30 transition flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="font-semibold text-sm text-gray-900">{st.name}</div>
+                      <div className="text-xs text-gray-500 font-mono">{st.code || '—'}</div>
+                    </div>
+                    <span className={`badge ${st.isActive !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                      {st.isActive !== false ? 'Active' : 'Inactive'}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
