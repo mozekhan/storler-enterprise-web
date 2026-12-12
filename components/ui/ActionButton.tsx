@@ -12,6 +12,8 @@ export type ActionButtonVariant =
   | 'delete'
   | 'neutral';
 
+export type ActionButtonSize = 'sm' | 'md';
+
 const VARIANT_CLASSES: Record<ActionButtonVariant, string> = {
   view: 'bg-indigo-50 text-indigo-600 border-indigo-200/80 hover:bg-indigo-100 hover:text-indigo-700 hover:border-indigo-300 focus:ring-indigo-500',
   edit: 'bg-blue-50 text-blue-600 border-blue-200/80 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 focus:ring-blue-500',
@@ -25,11 +27,17 @@ const VARIANT_CLASSES: Record<ActionButtonVariant, string> = {
     'bg-slate-100 text-slate-700 border-slate-200/80 hover:bg-slate-200 hover:text-slate-900 hover:border-slate-300 focus:ring-slate-400',
 };
 
+const SIZE_CLASSES: Record<ActionButtonSize, string> = {
+  sm: 'min-w-[32px] min-h-[32px] w-8 h-8 max-sm:w-9 max-sm:h-9 p-1.5 rounded-lg [&_svg]:w-[15px] [&_svg]:h-[15px]',
+  md: 'min-w-[36px] min-h-[36px] w-9 h-9 p-2 rounded-lg [&_svg]:w-[16px] [&_svg]:h-[16px]',
+};
+
 const BASE_CLASS =
-  'inline-flex items-center justify-center shrink-0 min-w-[40px] min-h-[40px] w-10 h-10 p-2.5 rounded-[10px] border transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95';
+  'inline-flex items-center justify-center shrink-0 border transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95';
 
 export interface ActionButtonProps {
   variant: ActionButtonVariant;
+  size?: ActionButtonSize;
   title: string;
   ariaLabel?: string;
   href?: string;
@@ -42,6 +50,7 @@ export interface ActionButtonProps {
 
 export function ActionButton({
   variant,
+  size = 'sm',
   title,
   ariaLabel,
   href,
@@ -51,7 +60,7 @@ export function ActionButton({
   className = '',
   children,
 }: ActionButtonProps) {
-  const classes = `${BASE_CLASS} ${VARIANT_CLASSES[variant]} ${className}`.trim();
+  const classes = `${BASE_CLASS} ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`.trim();
 
   if (href && !disabled && !loading) {
     return (
@@ -75,7 +84,7 @@ export function ActionButton({
       disabled={disabled || loading}
       className={classes}
     >
-      {loading ? <Loader2 size={18} className="animate-spin" /> : children}
+      {loading ? <Loader2 size={15} className="animate-spin" /> : children}
     </button>
   );
 }
@@ -89,7 +98,7 @@ export function ActionButtonGroup({
 }) {
   return (
     <div
-      className={`inline-flex items-center justify-end gap-2 whitespace-nowrap shrink-0 ${className}`.trim()}
+      className={`inline-flex items-center justify-end gap-1.5 whitespace-nowrap shrink-0 ${className}`.trim()}
     >
       {children}
     </div>

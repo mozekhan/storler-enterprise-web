@@ -530,10 +530,10 @@ export default function ProductsPage() {
                         <button
                           type="button"
                           onClick={() => openStudio(p)}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] border border-indigo-200/80 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1 h-8 px-2.5 py-1 rounded-lg border border-indigo-200/80 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap"
                           title="Open AI Product Studio"
                         >
-                          <Sparkles size={16} /> Studio
+                          <Sparkles size={14} /> Studio
                         </button>
                         <ActionButton
                           variant="delete"

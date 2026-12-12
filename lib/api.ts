@@ -17,7 +17,7 @@ const getResponseCache = new Map<string, { data: any; expiresAt: number }>();
 const GET_CACHE_TTL_MS = 60 * 1000; // 60s cache for recently viewed unchanged pages
 const MAX_CACHE_ENTRIES = 200;
 const SESSION_CACHE_PREFIX = 'storler_ent_cache:';
-const NO_CACHE_PREFIXES = ['/auth/', '/notifications'];
+const NO_CACHE_PREFIXES = ['/auth/', '/notifications', '/enterprise/notifications'];
 
 export function clearApiCache() {
   getResponseCache.clear();

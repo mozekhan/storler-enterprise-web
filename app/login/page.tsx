@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
+import { StorlerLogo } from '@/components/ui/StorlerLogo';
+import api from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,10 +18,33 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
     const result = await login(email, password);
-    setLoading(false);
     if (result.success) {
+      try {
+        const subRes = await api.get('/subscriptions/current');
+        const d = subRes.data?.data || {};
+        const sub = d.subscription || {};
+        const plan = d.plan || {};
+        const code = String(plan.code || sub.planCode || 'FREE').toUpperCase();
+        const status = String(sub.status || 'INACTIVE').toUpperCase();
+        const isEnterpriseActive =
+          ['ACTIVE', 'TRIAL', 'PAST_DUE'].includes(status) &&
+          (plan.features?.enterpriseDashboard === true ||
+            code === 'ENTERPRISE' ||
+            code.startsWith('ENTERPRISE'));
+        setLoading(false);
+        if (!isEnterpriseActive) {
+          router.replace(
+            `/upgrade?plan=${encodeURIComponent(code)}&status=${encodeURIComponent(status)}`,
+          );
+          return;
+        }
+      } catch {
+        // Fallback: DashboardLayout EnterprisePlanGuard will enforce the gate
+      }
+      setLoading(false);
       router.push('/');
     } else {
+      setLoading(false);
       setError(result.error || 'Login failed');
     }
   };
@@ -27,8 +52,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Enterprise Dashboard</h1>
+        <div className="text-center mb-8 flex flex-col items-center">
+          <StorlerLogo variant="icon" size={52} showWordmark={false} theme="light" className="mb-3" />
+          <h1 className="text-3xl font-bold text-gray-900">Storler Enterprise</h1>
           <p className="text-sm text-gray-500 mt-2">Sign in to manage your business</p>
         </div>
 

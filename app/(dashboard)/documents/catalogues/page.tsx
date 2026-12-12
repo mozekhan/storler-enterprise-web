@@ -427,9 +427,9 @@ export default function CataloguesPage() {
                         type="button"
                         onClick={() => handleDownloadPdf(c)}
                         disabled={exportingId === c._id}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] bg-primary text-white text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1 h-8 px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
                       >
-                        <FileDown size={16} /> {exportingId === c._id ? 'Generating…' : 'PDF'}
+                        <FileDown size={14} /> {exportingId === c._id ? 'Generating…' : 'PDF'}
                       </button>
                       <ActionButton
                         variant="neutral"

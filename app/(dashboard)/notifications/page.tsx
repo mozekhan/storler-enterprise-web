@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useBusiness } from '@/lib/BusinessContext';
 import StoreFilterSelect from '@/components/dashboard/StoreFilterSelect';
 import Pagination from '@/components/ui/Pagination';
@@ -141,6 +142,9 @@ export default function NotificationsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link href="/notifications/settings" className="btn-secondary text-xs">
+            Settings & Preferences
+          </Link>
           <StoreFilterSelect value={storeFilter} onChange={setStoreFilter} allLabel="All Stores" />
           <button
             onClick={() => setFilter('all')}

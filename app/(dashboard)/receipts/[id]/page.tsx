@@ -247,6 +247,15 @@ export default function ReceiptDetailPage({ params }: { params: Promise<{ id: st
                         <td className="py-1.5 pr-1">
                           <div className="font-medium break-words">{item?.productName || item?.name || 'Item'}</div>
                           {item?.sku && <div className="text-[10px] text-gray-500">SKU: {item.sku}</div>}
+                          {(item?.unitCode && item.unitCode !== 'BASE') || item?.pricingSnapshot?.priceListName || item?.pricingSnapshot?.appliedTier ? (
+                            <div className="text-[10px] text-indigo-700">
+                              {[
+                                item?.unitCode && item.unitCode !== 'BASE' ? `Unit: ${item?.pricingSnapshot?.unitName || item.unitCode}` : '',
+                                item?.pricingSnapshot?.priceListName ? `List: ${item.pricingSnapshot.priceListName}` : '',
+                                item?.pricingSnapshot?.appliedTier ? `Tier ${item.pricingSnapshot.appliedTier.minQty}+` : '',
+                              ].filter(Boolean).join(' · ')}
+                            </div>
+                          ) : null}
                           {(disc > 0 || tax > 0) && (
                             <div className="text-[10px] text-gray-500">
                               {disc > 0 ? `Disc -${formatCurrency(disc, currency)}` : ''}

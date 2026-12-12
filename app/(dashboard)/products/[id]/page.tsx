@@ -5,6 +5,7 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import { useBusiness } from '@/lib/BusinessContext';
 import { formatCurrency } from '@/lib/format';
+import ProductPricingEditor from '@/components/pricing/ProductPricingEditor';
 import {
   ArrowLeft,
   Edit3,
@@ -333,6 +334,10 @@ export default function ProductDetailPage() {
             )}
           </div>
         </div>
+      )}
+
+      {!loading && product && (
+        <ProductPricingEditor productId={id} currency={currency} onUpdated={load} />
       )}
     </div>
   );

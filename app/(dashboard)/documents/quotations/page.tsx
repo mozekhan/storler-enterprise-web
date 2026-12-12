@@ -530,9 +530,9 @@ export default function QuotationsPage() {
                           type="button"
                           onClick={() => handleDownloadPdf(q)}
                           disabled={busyId === q._id}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
+                          className="inline-flex items-center justify-center gap-1 h-8 px-2.5 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
                         >
-                          <FileDown size={16} /> PDF
+                          <FileDown size={14} /> PDF
                         </button>
                         <ActionButton
                           variant="neutral"
@@ -593,9 +593,9 @@ export default function QuotationsPage() {
                             type="button"
                             onClick={() => handleConvert(q)}
                             disabled={busyId === q._id}
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-[10px] bg-primary text-white text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1 h-8 px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-semibold transition-all duration-150 shrink-0 whitespace-nowrap disabled:opacity-50"
                           >
-                            <ArrowRightCircle size={16} /> Convert to Sale
+                            <ArrowRightCircle size={14} /> Convert
                           </button>
                         )}
                       </ActionButtonGroup>

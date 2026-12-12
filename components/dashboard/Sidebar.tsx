@@ -23,63 +23,79 @@ import {
   Palette,
   Sparkles,
   BarChart3,
+  Tags,
+  UserCheck,
+  Truck,
+  ShieldCheck,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useState } from 'react';
+import { StorlerLogo } from '@/components/ui/StorlerLogo';
+import { useAuth } from '@/lib/AuthContext';
+import { hasAnyPermission } from '@/lib/permissions';
 
 const NAV_GROUPS = [
   {
     label: 'Workspace',
     items: [
-      { href: '/overview', label: 'Overview', icon: LayoutDashboard },
-      { href: '/businesses', label: 'Businesses', icon: Building2 },
-      { href: '/stores', label: 'Stores', icon: Store },
-      { href: '/staff', label: 'Staff & Roles', icon: Users },
+      { href: '/overview', label: 'Overview', icon: LayoutDashboard, perms: [] },
+      { href: '/businesses', label: 'Businesses', icon: Building2, perms: ['store:manage'] },
+      { href: '/stores', label: 'Stores', icon: Store, perms: ['store:manage', 'store:view:all'] },
+      { href: '/staff', label: 'Staff & Roles', icon: Users, perms: ['user:create', 'user:update', 'store:manage'] },
     ],
   },
   {
     label: 'Commerce & Stock',
     items: [
-      { href: '/products', label: 'Products', icon: Package },
-      { href: '/inventory', label: 'Inventory', icon: Layers },
-      { href: '/transactions', label: 'Transactions', icon: ShoppingCart },
-      { href: '/receipts', label: 'Receipts', icon: Receipt },
+      { href: '/products', label: 'Products', icon: Package, perms: ['product:read'] },
+      { href: '/pricing', label: 'Pricing Engine', icon: Tags, perms: ['pricing:read', 'pricing:update'] },
+      { href: '/customers', label: 'Customers', icon: UserCheck, perms: ['customer:read', 'customer:manage'] },
+      { href: '/inventory', label: 'Inventory', icon: Layers, perms: ['inventory:read'] },
+      { href: '/procurement', label: 'Procurement & Returns', icon: Truck, perms: ['supplier:read', 'purchase:read', 'return:process'] },
+      { href: '/transactions', label: 'Transactions', icon: ShoppingCart, perms: ['transaction:read:all', 'transaction:read:own'] },
+      { href: '/receipts', label: 'Receipts', icon: Receipt, perms: ['transaction:read:all', 'transaction:read:own'] },
     ],
   },
   {
     label: 'Finance & BI',
     items: [
-      { href: '/payments', label: 'Payments', icon: DollarSign },
-      { href: '/expenses', label: 'Expenses', icon: TrendingDown },
-      { href: '/financials', label: 'Financials', icon: FileBarChart },
-      { href: '/reports', label: 'Business Intelligence', icon: BarChart3 },
+      { href: '/payments', label: 'Payments', icon: DollarSign, perms: ['payment:process', 'report:payment:read'] },
+      { href: '/expenses', label: 'Expenses', icon: TrendingDown, perms: ['expense:read', 'expense:manage'] },
+      { href: '/accounting', label: 'Accounting & Tax', icon: BookOpen, perms: ['accounting:read', 'accounting:manage'] },
+      { href: '/financials', label: 'Financials', icon: FileBarChart, perms: ['report:financial:read', 'accounting:read'] },
+      { href: '/reports', label: 'Business Intelligence', icon: BarChart3, perms: ['report:generate', 'report:sales:read'] },
     ],
   },
   {
     label: 'Document Studio',
     items: [
-      { href: '/documents/studio', label: 'Design Studio', icon: Palette },
-      { href: '/documents/catalogues', label: 'Product Catalogues', icon: BookOpen },
-      { href: '/documents/quotations', label: 'Quotations', icon: FileText },
+      { href: '/documents/studio', label: 'Design Studio', icon: Palette, perms: ['document_template:manage', 'catalogue:read'] },
+      { href: '/documents/catalogues', label: 'Product Catalogues', icon: BookOpen, perms: ['catalogue:read'] },
+      { href: '/documents/quotations', label: 'Quotations', icon: FileText, perms: ['quotation:read'] },
     ],
   },
   {
     label: 'System',
     items: [
-      { href: '/notifications', label: 'Notifications', icon: Bell },
-      { href: '/subscription', label: 'Subscription', icon: CreditCard },
+      { href: '/audit-logs', label: 'Audit & Security', icon: ShieldCheck, perms: ['audit:read', 'store:manage'] },
+      { href: '/notifications', label: 'Notifications', icon: Bell, perms: [] },
+      { href: '/subscription', label: 'Subscription', icon: CreditCard, perms: ['store:manage', 'accounting:read'] },
     ],
   },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const renderNav = (isCollapsed: boolean) => (
     <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-3.5 space-y-4">
-      {NAV_GROUPS.map((group) => (
+      {NAV_GROUPS.map((group) => {
+        const visibleItems = group.items.filter((item) => hasAnyPermission(user, item.perms));
+        if (visibleItems.length === 0) return null;
+        return (
         <div key={group.label}>
           {!isCollapsed && (
             <div className="px-2.5 mb-1 text-[10px] font-bold uppercase tracking-[0.11em] text-indigo-300/60 whitespace-nowrap">
@@ -87,7 +103,7 @@ export function Sidebar() {
             </div>
           )}
           <div className="space-y-0.5">
-            {group.items.map((item) => {
+            {visibleItems.map((item) => {
               const Icon = item.icon;
               const active =
                 pathname === item.href || pathname.startsWith(item.href + '/');
@@ -125,7 +141,8 @@ export function Sidebar() {
             })}
           </div>
         </div>
-      ))}
+        );
+      })}
     </nav>
   );
 
@@ -152,19 +169,9 @@ export function Sidebar() {
               <Link
                 href="/overview"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5"
+                className="flex items-center"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5145CD] text-white shadow-md shadow-indigo-950/40">
-                  <Sparkles size={18} />
-                </div>
-                <div className="leading-none">
-                  <span className="block text-base font-extrabold tracking-tight text-white">
-                    storler<span className="text-indigo-400">.</span>
-                  </span>
-                  <span className="block text-[9px] font-semibold tracking-widest text-indigo-300/70 mt-0.5">
-                    ENTERPRISE
-                  </span>
-                </div>
+                <StorlerLogo variant="icon" size={36} showWordmark subtitle="ENTERPRISE" theme="dark" />
               </Link>
               <button
                 onClick={() => setMobileOpen(false)}
@@ -188,26 +195,16 @@ export function Sidebar() {
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-3.5 border-b border-white/10">
           {!collapsed ? (
-            <Link href="/overview" className="flex items-center gap-2.5 pl-1">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5145CD] text-white shadow-md shadow-indigo-950/50">
-                <Sparkles size={18} />
-              </div>
-              <div className="leading-none">
-                <span className="block text-base font-extrabold tracking-tight text-white">
-                  storler<span className="text-indigo-400">.</span>
-                </span>
-                <span className="block text-[9px] font-semibold tracking-[0.14em] text-indigo-300/70 mt-0.5">
-                  ENTERPRISE
-                </span>
-              </div>
+            <Link href="/overview" className="flex items-center pl-1">
+              <StorlerLogo variant="icon" size={36} showWordmark subtitle="ENTERPRISE" theme="dark" />
             </Link>
           ) : (
             <Link
               href="/overview"
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#5145CD] text-white shadow-md"
+              className="mx-auto flex items-center justify-center"
               title="Storler Enterprise"
             >
-              <Sparkles size={18} />
+              <StorlerLogo variant="icon" size={36} showWordmark={false} theme="dark" />
             </Link>
           )}
 

@@ -143,7 +143,33 @@ export default function TransactionDetailPage({ params }: { params: Promise<{ id
                   const lineTotal = Number(item?.totalPrice ?? unit * qty);
                   return (
                     <tr key={item?._id || idx}>
-                      <td className="table-cell font-medium">{item?.productName || item?.name || item?.productId?.name || 'Item'}</td>
+                      <td className="table-cell font-medium">
+                        <div>{item?.productName || item?.name || item?.productId?.name || 'Item'}</div>
+                        {(item?.pricingSnapshot?.priceListName || item?.pricingSnapshot?.appliedTier || item?.pricingSnapshot?.isNegotiated || (item?.unitCode && item.unitCode !== 'BASE')) && (
+                          <div className="mt-0.5 flex flex-wrap gap-1 text-[10px]">
+                            {item?.unitCode && item.unitCode !== 'BASE' && (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                Unit: {item?.pricingSnapshot?.unitName || item.unitCode}
+                              </span>
+                            )}
+                            {item?.pricingSnapshot?.priceListName && (
+                              <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">
+                                {item.pricingSnapshot.priceListName}
+                              </span>
+                            )}
+                            {item?.pricingSnapshot?.appliedTier && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
+                                Tier {item.pricingSnapshot.appliedTier.minQty}+
+                              </span>
+                            )}
+                            {item?.pricingSnapshot?.isNegotiated && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-medium">
+                                Negotiated{item.pricingSnapshot.overrideReason ? `: ${item.pricingSnapshot.overrideReason}` : ''}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
                       <td className="table-cell font-mono text-xs text-gray-500">{item?.sku || item?.productId?.sku || '—'}</td>
                       <td className="table-cell text-right">{qty}</td>
                       <td className="table-cell text-right font-medium text-emerald-700">{releasedQty}</td>
